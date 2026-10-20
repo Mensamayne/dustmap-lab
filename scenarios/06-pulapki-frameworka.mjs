@@ -54,8 +54,8 @@ export default {
     { type: "avoid", kind: "unused-file", path: "bin/cli.mjs", maxConfidence: "low", why: "bin z package.json" },
     { type: "avoid", kind: "unused-file", path: "scripts/seed.mjs", maxConfidence: "low", why: "skrypt z package.json" },
     { type: "avoid", kind: "unused-file", path: "lib/heavy.ts", maxConfidence: "low", why: "dynamiczny import" },
-    { type: "avoid", category: "dead-code", path: "fixtures/", maxConfidence: "low", why: "dane testowe nikt nie importuje z założenia", knownBug: "BUG-06" },
-    { type: "avoid", kind: "unused-dependency", symbol: "next", maxConfidence: "low", why: "`next dev` w skryptach; bez node_modules nie da się tego ocenić", knownBug: "BUG-10" },
+    { type: "avoid", category: "dead-code", path: "fixtures/", maxConfidence: "low", why: "dane testowe nikt nie importuje z założenia (BUG-06)" },
+    { type: "avoid", kind: "unused-dependency", symbol: "next", maxConfidence: "low", why: "`next dev` w skryptach; bez node_modules nie da się tego ocenić (BUG-10)" },
     { type: "find", kind: "unused-file", path: "lib/dead.ts", minConfidence: "medium", why: "prawdziwy martwy plik obok pułapek" },
   ],
 };

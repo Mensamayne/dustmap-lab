@@ -169,5 +169,5 @@ if (stats.length) {
   ].join("\n");
   writeFileSync(path.join(labRoot, "results", "POLIGON.md"), readFileSync(path.join(labRoot, "results", "POLIGON.md"), "utf8") + extra);
 }
-console.log(`\nWynik: ${total.ok} ✅ · ${total.fail} ❌ · ${total.known} 🟡 → results/POLIGON.md`);
+console.log(`\nWynik: ${total.ok} ✅ · ${total.fail} ❌ · ${total.known} 🟡 · ${total["fixed?"]} 🟢 → results/POLIGON.md`);
 process.exit(total.fail > 0 ? 1 : 0);

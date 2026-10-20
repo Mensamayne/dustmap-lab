@@ -46,7 +46,7 @@ export default {
     ctx.commit({ "src/helpers.ts": helper(10).replace("toFixed(3)", "toFixed(4)") }, "change body");
     ctx.scan();
     const changed = ctx.report().findings.find((f) => f.locations.some((l) => l.symbol === "legacyFormatter"));
-    out.push(check("zmiana treści przywraca znalezisko (nowy odcisk)", Boolean(changed) && changed.fingerprint !== fp, changed ? "" : "odcisk martwego kodu liczony z nazwy, nie z treści", "BUG-08"));
+    out.push(check("zmiana treści przywraca znalezisko (nowy odcisk)", Boolean(changed) && changed.fingerprint !== fp, changed ? "" : "odcisk martwego kodu liczony z nazwy, nie z treści (BUG-08)"));
 
     const base = ctx.cli(["ratchet", "--update-baseline", "--out", ctx.outDir]);
     out.push(check("zapadka: zapis bazy", base.code === 0, base.stderr.slice(0, 200)));

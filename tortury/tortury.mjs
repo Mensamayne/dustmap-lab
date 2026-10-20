@@ -285,7 +285,7 @@ export default [
     repo: one(base()),
     run(ctx, h) {
       const r = ctx.scan(["--diff", "origin/nie-ma-takiej"]);
-      return [h.cleanExit(r, "diff ze złą bazą"), check("zła baza → kod 2 z nazwą bazy (kod 1 = „zapadka znalazła nowe”)", r.code === 2 && r.stderr.includes("nie-ma-takiej"), `kod ${r.code}: ${r.stderr.slice(0, 160)}`, "BUG-11")];
+      return [h.cleanExit(r, "diff ze złą bazą"), check("zła baza → kod 2 z nazwą bazy (kod 1 = „zapadka znalazła nowe”)", r.code === 2 && r.stderr.includes("nie-ma-takiej"), `kod ${r.code}: ${r.stderr.slice(0, 160)} (BUG-11)`)];
     },
   },
 ];

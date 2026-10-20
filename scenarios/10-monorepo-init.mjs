@@ -35,8 +35,8 @@ export default {
     ],
   },
   expect: [
-    { type: "avoid", kind: "unused-file", path: "packages/alpha/__tests__/double.test.ts", maxConfidence: "low", why: "test Vitest", knownBug: "BUG-12" },
-    { type: "avoid", kind: "unused-file", path: "packages/beta/__tests__/quad.test.ts", maxConfidence: "low", why: "test Vitest", knownBug: "BUG-12" },
+    { type: "avoid", kind: "unused-file", path: "packages/alpha/__tests__/double.test.ts", maxConfidence: "low", why: "test Vitest (BUG-12)" },
+    { type: "avoid", kind: "unused-file", path: "packages/beta/__tests__/quad.test.ts", maxConfidence: "low", why: "test Vitest (BUG-12)" },
     { type: "avoid", kind: "unused-file", path: "packages/beta/bin/beta.mjs", maxConfidence: "low", why: "bin paczki" },
     { type: "find", kind: "unused-file", path: "packages/beta/src/orphan.ts", why: "prawdziwy martwy plik w paczce" },
   ],

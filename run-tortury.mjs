@@ -66,5 +66,5 @@ const total = writeResults(
   "Dziwne, zepsute i wielkie wejścia. Zaliczone = brak awarii (czytelny kod wyjścia, bez śladu stosu), poprawny raport, gdy Dustmap mówi OK, i zero zapisów w skanowanym repo.",
   runs,
 );
-console.log(`\nWynik: ${total.ok} ✅ · ${total.fail} ❌ · ${total.known} 🟡 → results/TORTURY.md`);
+console.log(`\nWynik: ${total.ok} ✅ · ${total.fail} ❌ · ${total.known} 🟡 · ${total["fixed?"]} 🟢 → results/TORTURY.md`);
 process.exit(total.fail > 0 ? 1 : 0);

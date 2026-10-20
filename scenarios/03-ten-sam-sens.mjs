@@ -181,8 +181,7 @@ export default {
         check(
           `grupa „po sensie” ${f.locations.map((l) => l.path).join(" + ")}: każde miejsce ma własną nazwę funkcji`,
           wrong.length === 0,
-          wrong.map((l) => `${l.path}#${l.symbol} — tej nazwy nie ma w pliku`).join("; "),
-          "BUG-07",
+          wrong.map((l) => `${l.path}#${l.symbol} — tej nazwy nie ma w pliku (BUG-07)`).join("; "),
         ),
       );
     }

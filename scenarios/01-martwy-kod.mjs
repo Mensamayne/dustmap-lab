@@ -60,8 +60,7 @@ export default {
       check(
         "summary z innego katalogu ocenia świeżość względem skanowanego repo",
         elsewhere.json?.stale === false,
-        `stale=${JSON.stringify(elsewhere.json?.stale)} — porównał z HEAD katalogu, z którego wołano`,
-        "BUG-09",
+        `stale=${JSON.stringify(elsewhere.json?.stale)} — porównał z HEAD katalogu, z którego wołano (BUG-09)`,
       ),
     ];
   },
