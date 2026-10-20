@@ -1,0 +1,6 @@
+# Generated scenario repos and real-repo clones — rebuilt on every run
+arena/
+# Raw run output; the scoreboards in results/*.md are tracked
+results/raw/
+node_modules/
+*.log

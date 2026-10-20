@@ -1,0 +1,9 @@
+{
+  "$comment": "Where Dustmap lives. Override with env DUSTMAP_REPO. Paths relative to this file.",
+  "dustmapRepo": "../dustmap",
+  "timeouts": {
+    "scanMs": 600000,
+    "commandMs": 120000
+  },
+  "mcpMaxResponseBytes": 32768
+}
