@@ -64,6 +64,50 @@ const lastUserB = `export const userTextFromHistory = (history: Array<{ role: st
   return text.trim();
 };
 `;
+// Pair the current model does catch (Dustmap's own resolveCliOutputDir / resolveMcpOutputDir ≈ 0.90).
+const resolveA = `import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+export function resolveCliOutputDir(cwd: string, out?: string): string {
+  if (out) {
+    return path.resolve(cwd, out);
+  }
+  const configFile = path.join(cwd, "app.config.json");
+  const config = existsSync(configFile) ? JSON.parse(readFileSync(configFile, "utf8")) : {};
+  const dir = typeof config.outputDir === "string" ? config.outputDir : ".cache";
+  return path.resolve(cwd, dir);
+}
+`;
+const resolveB = `import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+export function resolveMcpOutputDir(workingDir: string, override?: string): string {
+  if (override) return resolve(workingDir, override);
+  const cfgPath = join(workingDir, "app.config.json");
+  let settings: { outputDir?: unknown } = {};
+  if (existsSync(cfgPath)) settings = JSON.parse(readFileSync(cfgPath, "utf8"));
+  return resolve(workingDir, typeof settings.outputDir === "string" ? settings.outputDir : ".cache");
+}
+`;
+// Near-identical pair under the token-clone floor: the model links it, so BUG-07 labels get checked.
+const twinA = `export function cliCacheDir(root: string, override?: string): string {
+  if (override) {
+    return root + "/" + override;
+  }
+  return root + "/.cache/cli";
+}
+`;
+const twinB = `export function mcpCacheDir(root: string, override?: string): string {
+  if (override) {
+    return root + "/" + override;
+  }
+  return root + "/.cache/mcp";
+}
+`;
+// DUST-05's own fixture: renamed-variable loops the model does link (exercises BUG-07 labels).
+const loopTotalOf = "export function totalOf(values: number[]): number {\n  let sum = 0;\n  for (const value of values) {\n    if (value > 0) {\n      sum += value;\n    } else {\n      sum -= 1;\n    }\n  }\n  return sum + values.length;\n}\n";
+const loopFoldSum = "export function foldSum(list: number[]): number {\n  let result = 0;\n  for (const item of list) {\n    if (item > 0) {\n      result += item;\n    } else {\n      result -= 1;\n    }\n  }\n  return result + list.length;\n}\n";
+const loopAccumulate = "export function accumulate(nums: number[]): number {\n  let acc = 0;\n  for (const n of nums) {\n    if (n > 0) {\n      acc = acc + n;\n    } else {\n      acc = acc - 1;\n    }\n  }\n  return acc + nums.length;\n}\n";
 const unrelated = `export function slugify(title: string): string {
   return title
     .toLowerCase()
@@ -102,11 +146,22 @@ export default {
           "src/chat/last-user.ts": lastUserA,
           "src/replay/user-text.ts": lastUserB,
           "src/util/text.ts": unrelated,
+          "src/cli/resolve-out.ts": resolveA,
+          "src/cli/cache-dir.ts": twinA,
+          "src/stats/total-of.ts": loopTotalOf,
+          "src/stats/fold-sum.ts": loopFoldSum,
+          "src/stats/accumulate.ts": loopAccumulate,
+          "src/mcp/cache-dir.ts": twinB,
+          "src/mcp/resolve-out.ts": resolveB,
         },
       },
     ],
   },
   expect: [
+    { type: "find", kind: "semantic-cluster", path: "src/cli/resolve-out.ts", alsoPath: "src/mcp/resolve-out.ts", why: "ta sama funkcja, inne nazwy i składnia", knownBug: "EMB (model: 0.75 < próg 0.82)" },
+    { type: "find", kind: "semantic-cluster", path: "src/cli/cache-dir.ts", alsoPath: "src/mcp/cache-dir.ts", why: "prawie identyczne bliźniaki z inną nazwą", knownBug: "EMB (model: 0.80 < próg 0.82)" },
+    { type: "find", kind: "semantic-cluster", path: "src/stats/total-of.ts", alsoPath: "src/stats/fold-sum.ts", why: "ta sama pętla z innymi nazwami (fixture DUST-05)", knownBug: "EMB (jscpd: brak pary — zwraca tylko część par)" },
+    { type: "find", kind: "semantic-cluster", path: "src/stats/total-of.ts", alsoPath: "src/math/sum-loop.ts", minConfidence: "medium", why: "ta sama pętla, inne nazwy (0.88 — model to łapie)" },
     { type: "find", kind: "semantic-cluster", path: "src/math/sum-loop.ts", alsoPath: "src/math/sum-reduce.ts", why: "pętla vs reduce", knownBug: "EMB (model: 0.66 < próg 0.82)" },
     { type: "find", kind: "semantic-cluster", path: "src/math/sum-loop.ts", alsoPath: "src/math/sum-recursive.ts", why: "pętla vs rekurencja", knownBug: "EMB (model: brak pary)" },
     { type: "find", kind: "semantic-cluster", path: "src/chat/last-user.ts", alsoPath: "src/replay/user-text.ts", why: "dwa parsery ostatniej wiadomości (prawdziwy przypadek z Monorepo-A)", knownBug: "EMB (model: 0.68 < próg 0.82)" },
@@ -117,18 +172,19 @@ export default {
     // BUG-07: every location of a semantic cluster must carry its own function name and lines.
     const out = [];
     for (const f of (ctx.report()?.findings ?? []).filter((x) => x.kind === "semantic-cluster")) {
-      for (const l of f.locations) {
-        if (!l.symbol) continue;
+      const wrong = f.locations.filter((l) => {
+        if (!l.symbol) return false;
         const text = readFileSync(path.join(ctx.repoDir, l.path), "utf8");
-        out.push(
-          check(
-            `nazwa ${l.path}#${l.symbol} istnieje w tym pliku`,
-            new RegExp(`\\b${l.symbol}\\b`).test(text),
-            "etykieta wzięta z innej funkcji",
-            "BUG-07",
-          ),
-        );
-      }
+        return !new RegExp(`\\b${l.symbol}\\b`).test(text);
+      });
+      out.push(
+        check(
+          `grupa „po sensie” ${f.locations.map((l) => l.path).join(" + ")}: każde miejsce ma własną nazwę funkcji`,
+          wrong.length === 0,
+          wrong.map((l) => `${l.path}#${l.symbol} — tej nazwy nie ma w pliku`).join("; "),
+          "BUG-07",
+        ),
+      );
     }
     return out;
   },
