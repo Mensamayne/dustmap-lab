@@ -132,7 +132,8 @@ export default {
   about:
     "Prawdziwie różne implementacje tej samej logiki: suma dodatnich (pętla / reduce / rekurencja) i „ostatnia wiadomość użytkownika” (DUST-15 #1). Zwykłe porównanie tekstu ich nie widzi.",
   semantic: true,
-  config: { entryPoints: ["src/**/*.ts"], semantic: { provider: "local", minTokens: 20 } },
+  // EMB-08: the model package runs in-process; it must be installed in ~/.cache/dustmap/models (or DUSTMAP_MODELS_DIR).
+  config: { entryPoints: ["src/**/*.ts"], semantic: { provider: "onnx", model: "dustmap-same-meaning-public", minTokens: 20 } },
   repo: {
     commits: [
       {
@@ -158,13 +159,16 @@ export default {
     ],
   },
   expect: [
-    { type: "find", kind: "semantic-cluster", path: "src/cli/resolve-out.ts", alsoPath: "src/mcp/resolve-out.ts", why: "ta sama funkcja, inne nazwy i składnia", knownBug: "EMB (model: 0.75 < próg 0.82)" },
-    { type: "find", kind: "semantic-cluster", path: "src/cli/cache-dir.ts", alsoPath: "src/mcp/cache-dir.ts", why: "prawie identyczne bliźniaki z inną nazwą", knownBug: "EMB (model: 0.80 < próg 0.82)" },
-    { type: "find", kind: "semantic-cluster", path: "src/stats/total-of.ts", alsoPath: "src/stats/fold-sum.ts", why: "ta sama pętla z innymi nazwami (fixture DUST-05)", knownBug: "EMB (jscpd: brak pary — zwraca tylko część par)" },
-    { type: "find", kind: "semantic-cluster", path: "src/stats/total-of.ts", alsoPath: "src/math/sum-loop.ts", minConfidence: "medium", why: "ta sama pętla, inne nazwy (0.88 — model to łapie)" },
-    { type: "find", kind: "semantic-cluster", path: "src/math/sum-loop.ts", alsoPath: "src/math/sum-reduce.ts", why: "pętla vs reduce", knownBug: "EMB (model: 0.66 < próg 0.82)" },
-    { type: "find", kind: "semantic-cluster", path: "src/math/sum-loop.ts", alsoPath: "src/math/sum-recursive.ts", why: "pętla vs rekurencja", knownBug: "EMB (model: brak pary)" },
-    { type: "find", kind: "semantic-cluster", path: "src/chat/last-user.ts", alsoPath: "src/replay/user-text.ts", why: "dwa parsery ostatniej wiadomości (prawdziwy przypadek z Monorepo-A)", knownBug: "EMB (model: 0.68 < próg 0.82)" },
+    { type: "find", kind: "semantic-cluster", path: "src/cli/resolve-out.ts", alsoPath: "src/mcp/resolve-out.ts", why: "ta sama funkcja, inne nazwy i składnia", knownBug: "EMB-09 (model publiczny 0.68 < próg 0.82 dobrany pod jina — kalibracja)" },
+    { type: "find", kind: "semantic-cluster", path: "src/cli/cache-dir.ts", alsoPath: "src/mcp/cache-dir.ts", why: "prawie identyczne bliźniaki z inną nazwą", knownBug: "EMB-09 (model publiczny 0.51 < próg 0.82 — kalibracja)" },
+    { type: "find", kind: "semantic-cluster", path: "src/stats/total-of.ts", alsoPath: "src/stats/fold-sum.ts", why: "ta sama pętla z innymi nazwami (fixture DUST-05)" },
+    { type: "find", kind: "semantic-cluster", path: "src/stats/total-of.ts", alsoPath: "src/stats/accumulate.ts", minLocations: 3, why: "trzy te same pętle (totalOf, foldSum, accumulate) = jedna grupa z 3 miejscami (EMB-08)" },
+    // totalOf odejmuje 1 przy liczbie ≤ 0 i dodaje długość tablicy; totalPositive tylko sumuje dodatnie — inna logika,
+    // którą model jina łączył (0.88), bo wygląda podobnie. Model EMB-06 je rozdziela (0.43).
+    { type: "avoid", kind: "semantic-cluster", path: "src/stats/total-of.ts", alsoPath: "src/math/sum-loop.ts", why: "podobna pętla, inna logika (else odejmuje 1, wynik + długość)" },
+    { type: "find", kind: "semantic-cluster", path: "src/math/sum-loop.ts", alsoPath: "src/math/sum-reduce.ts", why: "pętla vs reduce", knownBug: "EMB-09 (model publiczny 0.43 < próg 0.82 — kalibracja i dane „inny algorytm”)" },
+    { type: "find", kind: "semantic-cluster", path: "src/math/sum-loop.ts", alsoPath: "src/math/sum-recursive.ts", why: "pętla vs rekurencja", knownBug: "EMB-09 (model publiczny 0.46 < próg 0.82 — kalibracja i dane „inny algorytm”)" },
+    { type: "find", kind: "semantic-cluster", path: "src/chat/last-user.ts", alsoPath: "src/replay/user-text.ts", why: "dwa parsery ostatniej wiadomości (prawdziwy przypadek z Monorepo-A)", knownBug: "EMB-09 (model publiczny 0.46 < próg 0.82 — kalibracja i dane „inny algorytm”)" },
     { type: "avoid", kind: "semantic-cluster", path: "src/util/text.ts", why: "slugify / isoWeek nie są podobne do niczego" },
     { type: "avoid", kind: "clone-cluster", path: "src/math/", why: "to nie jest kopiuj-wklej po tokenach" },
   ],
