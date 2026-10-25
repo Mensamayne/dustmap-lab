@@ -1,3 +1,4 @@
+import { check } from "../lib/expect.mjs";
 import { invoiceBlock, pkg } from "./_kit.mjs";
 
 const imports = [
@@ -57,14 +58,24 @@ export default {
   expect: [
     {
       type: "find",
-      kind: "clone-cluster",
+      // DUP-06: jscpd and L1 find the same 3 places — one group, led by L1 (the stronger layer).
+      kind: "exact-clone",
       path: "src/billing/invoice.ts",
       alsoPath: "src/admin/report.ts",
       minLocations: 3,
       minConfidence: "medium",
-      why: "3 kopie tej samej funkcji = jeden klaster z 3 miejscami",
+      why: "3 kopie tej samej funkcji = jedna grupa z 3 miejscami",
     },
     { type: "avoid", kind: "clone-cluster", path: "src/io/a.ts", maxConfidence: "low", why: "same importy to nie duplikat logiki" },
     { type: "avoid", kind: "clone-cluster", path: "src/__tests__/one.test.ts", why: "testy domyślnie poza wykrywaniem kopii" },
   ],
+  async steps(ctx) {
+    const group = (ctx.report()?.findings ?? []).find((f) => f.category === "duplicate" && f.locations.some((l) => l.path === "src/billing/invoice.ts"));
+    const foundBy = (group?.evidence ?? []).find((e) => e.label === "found-by")?.value ?? "";
+    const copies = (ctx.report()?.findings ?? []).filter((f) => f.category === "duplicate" && f.locations.some((l) => l.path === "src/billing/invoice.ts"));
+    return [
+      check("jedna grupa na te 3 miejsca, nie osobno od każdej warstwy", copies.length === 1, copies.map((f) => f.kind).join(", ")),
+      check("dowód mówi, że kopie znalazł też jscpd (kopia tokenów)", foundBy.includes("token copy (jscpd)") && foundBy.includes("L1 normalized copy"), foundBy),
+    ];
+  },
 };
