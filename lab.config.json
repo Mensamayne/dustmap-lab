@@ -5,5 +5,13 @@
     "scanMs": 600000,
     "commandMs": 120000
   },
-  "mcpMaxResponseBytes": 32768
+  "mcpMaxResponseBytes": 32768,
+  "models": {
+    "$comment": "The maintainer's own models: the lab measures what they run, not the public defaults (REL-02).",
+    "semantic": "dustmap-same-meaning-private",
+    "judge": {
+      "provider": "onnx",
+      "model": "dustmap-pair-judge-private"
+    }
+  }
 }
