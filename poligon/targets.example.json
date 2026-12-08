@@ -1,0 +1,10 @@
+{
+  "$comment": "Copy to poligon/targets.json (git-ignored) and list your own repos. Read-only: each is cloned (git clone --no-hardlinks) into arena/poligon/<name>/repo; the source repo is never written. `path` is relative to the lab root's parent. `heavy` targets run only with --ciezkie. `semantic` turns on the slow local embedding pass.",
+  "targets": [
+    { "name": "dustmap", "path": "../dustmap", "about": "Dustmap on itself (TS, workspaces, fixtures)" }
+  ],
+  "oss": {
+    "$comment": "Placeholder for open-source repos pinned to a commit. Nothing is downloaded: fetching code from the internet needs the maintainer's explicit OK first (see README).",
+    "targets": []
+  }
+}

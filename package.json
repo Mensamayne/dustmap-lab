@@ -14,5 +14,5 @@
     "wszystko": "node run-lab.mjs && node run-tortury.mjs && node run-poligon.mjs",
     "selftest": "node lib/selftest.mjs"
   },
-  "license": "UNLICENSED"
+  "license": "MIT"
 }

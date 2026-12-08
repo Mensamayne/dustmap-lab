@@ -4,3 +4,7 @@ arena/
 results/raw/
 node_modules/
 *.log
+# Maintainer's real targets and their results stay local (they name private repos)
+poligon/targets.json
+results/POLIGON.md
+results/poligon/

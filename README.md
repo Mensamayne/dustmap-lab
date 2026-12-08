@@ -1,5 +1,10 @@
 # Dustmap Lab — lab, tortury i poligon
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node ≥ 20](https://img.shields.io/badge/node-%E2%89%A520-brightgreen.svg)
+
+> **EN:** Black-box test bench for [Dustmap](https://github.com/Mensamayne/dustmap). It drives Dustmap only through its CLI (`--json`) and MCP server, like an outside user or an AI agent would: 14 seeded scenarios with written ground truth, 20 torture cases that try to break the tool, and a proving ground on real repos. One hard rule is checked on every call: Dustmap must not change a single file of the repo it scans.
+
 Miejsce do męczenia [Dustmapa](https://github.com/Mensamayne/dustmap) z zewnątrz. Lab nie importuje niczego z wnętrza Dustmapa: woła go tylko przez wiersz poleceń (`--json`) i serwer MCP (stdio) — tak jak obcy użytkownik albo agent AI. Dzięki temu sprawdza to, co naprawdę dostaje świat.
 
 **Jedna żelazna zasada sprawdzana przy każdym wywołaniu:** Dustmap nie może zmienić ani jednego pliku skanowanego repo. Przed i po każdym skanie, komendzie i sesji MCP robimy odcisk wszystkich plików + `git status` + HEAD. Różnica = porażka.
@@ -10,10 +15,10 @@ Miejsce do męczenia [Dustmapa](https://github.com/Mensamayne/dustmap) z zewnąt
 |---------|---------|----------|
 | `npm run lab` | 10 scenariuszy z podłożonym kurzem i spisaną prawdą: co musi być znalezione, w jakie pułapki nie wolno wpaść | ~1,5 min |
 | `npm run tortury` | 20 prób wywrócenia narzędzia: puste repo, brak HEAD, emoji i spacje w ścieżkach, 4000 plików, binarka udająca `.ts`, pętla dowiązań, dwa skany naraz, uszkodzony raport, złe wywołania MCP | ~2 min |
-| `npm run poligon` | Prawdziwe repo z `poligon/targets.json`: klon → `dustmap init` → skan → drugi skan (cache) → skan zmian → MCP | ~4 min (bez Monorepo-A) |
+| `npm run poligon` | Prawdziwe repo z `poligon/targets.json`: klon → `dustmap init` → skan → drugi skan (cache) → skan zmian → MCP | zależy od repo |
 | `npm run selftest` | Czy sam lab nie zalicza „na pusto” (podłożone wady muszą dać czerwone) | sekundy |
 
-Opcje: `node run-lab.mjs 03 07` (tylko wybrane), `node run-poligon.mjs project-g`, `node run-poligon.mjs --ciezkie` (z Monorepo-A), `node run-poligon.mjs --semantic` (z wolnym porównaniem „po sensie”).
+Opcje: `node run-lab.mjs 03 07` (tylko wybrane), `node run-poligon.mjs dustmap`, `node run-poligon.mjs --ciezkie` (z ciężkimi celami), `node run-poligon.mjs --semantic` (z wolnym porównaniem „po sensie”).
 
 ## Jak czytać wynik
 
@@ -22,7 +27,7 @@ Opcje: `node run-lab.mjs 03 07` (tylko wybrane), `node run-poligon.mjs project-g
 - 🟡 znany błąd albo luka, oznaczona ID z kolejki Dustmapa (np. `BUG-08`, `EMB …`) — nie psuje wyniku
 - 🟢 znany błąd **już nie występuje** — sprawdź i zdejmij oznaczenie `knownBug` w scenariuszu
 
-Tabele: `results/LAB.md`, `results/TORTURY.md`, `results/POLIGON.md` (w gicie — historia pokazuje postęp). Surowe dane: `results/raw/` (poza gitem). Arkusze do ręcznej oceny trafności na prawdziwych repo: `results/poligon/<repo>-do-oceny.md`.
+Tabele: `results/LAB.md`, `results/TORTURY.md` (w gicie — historia pokazuje postęp). Wyniki poligonu (`results/POLIGON.md`, arkusze do ręcznej oceny `results/poligon/<repo>-do-oceny.md`) i surowe dane (`results/raw/`) zostają lokalnie, bo dotyczą Twoich własnych repo.
 
 ## Gdzie co jest
 
@@ -31,7 +36,7 @@ lab.config.json        gdzie leży Dustmap (albo env DUSTMAP_REPO), limity czasu
 lib/                   klient CLI i MCP, budowa repo, odciski, oczekiwania, tabele
 scenarios/NN-*.mjs     scenariusze labu (repo + prawda + dodatkowe kroki)
 tortury/tortury.mjs    przypadki tortur
-poligon/targets.json   prawdziwe repo poligonu
+poligon/targets.json   Twoje repo poligonu (poza gitem; wzór: targets.example.json)
 arena/                 wygenerowane repo i klony (poza gitem, odtwarzane przy każdym biegu)
 ```
 
@@ -50,4 +55,4 @@ Zasada: każdy nowy błąd znaleziony w labie dostaje brief w kolejce Dustmapa, 
 - Repo źródłowe tylko do odczytu: `git clone --no-hardlinks` do `arena/`, a HEAD i `git status` źródła są porównywane przed i po.
 - Zero uruchamiania skryptów repo (`npm install` itd.).
 - Kod z internetu (repo open source) **nie jest pobierany** bez wyraźnej zgody maintainera — sekcja `oss` w `targets.json` czeka pusta.
-- Dysk: `arena/` z Monorepo-A waży kilka GB; na C: jest mało miejsca — czyść `arena/` po ciężkich biegach.
+- Dysk: `arena/` z dużym monorepo waży kilka GB; na C: jest mało miejsca — czyść `arena/` po ciężkich biegach.

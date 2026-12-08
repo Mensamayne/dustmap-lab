@@ -6,8 +6,8 @@
  * confident findings per repo to rate by hand (results/poligon/<name>-do-oceny.md).
  *
  *   node run-poligon.mjs                 all non-heavy targets
- *   node run-poligon.mjs project-g service-b      only these
- *   node run-poligon.mjs --ciezkie       include heavy targets (Monorepo-A)
+ *   node run-poligon.mjs dustmap         only these (names from poligon/targets.json)
+ *   node run-poligon.mjs --ciezkie       include heavy targets
  *   node run-poligon.mjs --semantic      also run the slow local embedding pass
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,7 +22,9 @@ const argv = process.argv.slice(2);
 const heavy = argv.includes("--ciezkie");
 const semantic = argv.includes("--semantic");
 const names = argv.filter((a) => !a.startsWith("--"));
-const spec = JSON.parse(readFileSync(path.join(labRoot, "poligon", "targets.json"), "utf8"));
+// Your own targets live in poligon/targets.json (git-ignored); without it the public example runs.
+const targetsFile = ["targets.json", "targets.example.json"].map((f) => path.join(labRoot, "poligon", f)).find((f) => existsSync(f));
+const spec = JSON.parse(readFileSync(targetsFile, "utf8"));
 const targets = spec.targets.filter((t) => (names.length ? names.includes(t.name) : heavy || !t.heavy));
 
 /** The source repo must look exactly the same after we are done (HEAD, status). */
